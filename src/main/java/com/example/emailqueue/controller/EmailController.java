@@ -54,7 +54,6 @@ public class EmailController {
         return "email-form";
     }
 
-    // API load template theo id để fill subject + message
     @GetMapping("/template/{id}")
     @ResponseBody
     public ResponseEntity<TemplateResponse> getTemplate(@PathVariable Long id) {

@@ -11,24 +11,28 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet"/>
 
     <style>
-        .product-card {
+        body {
+            background: #f4f6f9;
+        }
+        .product-preview {
             border: 1px solid #ddd;
             border-radius: 8px;
-            padding: 12px;
+            padding: 10px;
+            background: #fff;
             transition: 0.2s;
-            cursor: pointer;
+            font-size: 14px;
         }
-        .product-card:hover {
-            background: #f8f9fa;
+        .product-preview:hover {
             border-color: #0d6efd;
+            background: #f8f9fa;
         }
-        .product-card input {
-            margin-right: 6px;
+        .container {
+            max-width: 850px;
         }
     </style>
 </head>
 
-<body class="bg-light">
+<body>
 
 <div class="container py-4">
     <h2 class="mb-4">📨 Gửi Email kèm sản phẩm</h2>
@@ -45,7 +49,7 @@
                 <!-- Người nhận -->
                 <div class="mb-3">
                     <label class="form-label">Người nhận (email)</label>
-                    <input type="email" class="form-control" th:field="*{recipient}" required>
+                    <input type="email" id="recipient" class="form-control" th:field="*{recipient}" required>
                 </div>
 
                 <!-- Template -->
@@ -62,35 +66,34 @@
                 <!-- Tiêu đề -->
                 <div class="mb-3">
                     <label class="form-label">Tiêu đề</label>
-                    <input type="text" class="form-control" th:field="*{subject}" required>
+                    <input type="text" id="subject" class="form-control" th:field="*{subject}" required>
                 </div>
 
                 <!-- Message -->
                 <div class="mb-3">
                     <label class="form-label">Lời nhắn / Lời chào</label>
-                    <textarea class="form-control" rows="4" th:field="*{message}"></textarea>
+                    <textarea class="form-control" rows="4" id="message" th:field="*{message}"></textarea>
                 </div>
 
-                <!-- Sản phẩm -->
+                <!-- Sản phẩm (Select2 multiple) -->
                 <div class="mb-3">
                     <label class="form-label">Sản phẩm gửi kèm</label>
 
-                    <div class="row g-3">
-                        <div class="col-md-4" th:each="p : ${products}">
-                            <label class="product-card d-flex align-items-start">
-                                <input type="checkbox" th:field="*{productIds}" th:value="${p.id}">
-                                <div>
-                                    <strong th:text="${p.name}"></strong><br>
-                                    <small class="text-muted"
-                                           th:text="${#numbers.formatDecimal(p.price,0,'COMMA',0,'POINT') + ' đ'}"></small>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
+                    <select class="form-select product-select" multiple th:field="*{productIds}">
+                        <option th:each="p : ${products}"
+                                th:value="${p.id}"
+                                th:text="${p.name + ' - '
+                                    + #numbers.formatDecimal(p.price,0,'COMMA',0,'POINT') + ' đ'}">
+                        </option>
+                    </select>
+
+                    <!-- Preview các sản phẩm đã chọn -->
+                    <div id="selectedProducts" class="row g-3 mt-3"></div>
                 </div>
 
                 <button class="btn btn-primary px-4">Thêm vào Queue</button>
             </form>
+
         </div>
     </div>
 </div>
@@ -102,13 +105,40 @@
 
 <script>
     $(document).ready(function () {
+
+        /* Template select */
         $(".template-select").select2({
             placeholder: "Chọn template email",
             allowClear: true,
             width: "100%"
         });
+
+        /* Product multi-select */
+        $(".product-select").select2({
+            placeholder: "Chọn sản phẩm muốn gửi kèm",
+            width: "100%"
+        });
+
+        /* Preview sản phẩm */
+        $('.product-select').on('change', function () {
+            const selected = $(this).find("option:selected");
+            let html = "";
+
+            selected.each(function () {
+                html += `
+                    <div class="col-md-4">
+                        <div class="product-preview">
+                            <strong>${$(this).text()}</strong>
+                        </div>
+                    </div>
+                `;
+            });
+
+            $("#selectedProducts").html(html);
+        });
     });
 
+    /* Load template */
     const templateSelect = document.querySelector(".template-select");
     const subjectInput = document.getElementById('subject');
     const messageTextarea = document.getElementById('message');

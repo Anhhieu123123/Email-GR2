@@ -18,8 +18,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: your_gmail_account@gmail.com
-    password: your_app_password
+    username: hieuvm3.tin@gmail.com
+    password: kzmg htbp myea jmls
     properties:
       mail:
         smtp:
